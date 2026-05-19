@@ -48,7 +48,8 @@ class Material(BaseModel):
     """
     title: str = Field(..., example="Базовые конструкции Python", description="Название материала")
     url: str = Field(..., example="https://stepik.org/...", description="Прямая ссылка на ресурс")
-    source_and_time: str = Field(..., example="Stepik | 2 часа", description="Платформа и примерное время прохождения")
+    source: str = Field(..., example="Stepik", description="Платформа или источник материала")
+    duration: str = Field(..., example="2 часа", description="Примерное время прохождения")
     description: str = Field(..., example="Курс знакомит с основными конструкциями...", description="Краткое описание пользы материала")
 
 

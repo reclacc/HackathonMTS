@@ -5,6 +5,11 @@
 
 from fastapi import FastAPI
 from schemas import UserProfileRequest, TrackResponse, StepFeedbackRequest, FeedbackResponse
+import models
+from database import engine
+
+# Автоматически создаются таблицы в PostgreSQL при запуске приложения
+models.Base.metadata.create_all(bind=engine)
 
 # Инициализация приложения FastAPI с метаданными для swagger документации
 app = FastAPI(
