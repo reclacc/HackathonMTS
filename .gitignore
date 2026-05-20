@@ -1,20 +1,40 @@
+# Окружение
 .env
-*.env
-secret_keys.json
-__pycache__/
-*.py[cod]
-*$py.class
 .venv/
 venv/
 env/
-.pytest_cache/
-*.sqlite3
-*.db
-*.db-journal
-.idea/
+virtualenv/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# IDE
 .vscode/
+.idea/
 *.swp
 *.swo
+*~
 .DS_Store
+
+# Логи
+*.log
+logs/
+
+# Данные
+*.json.bak
+*.db
+*.sqlite
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
 Thumbs.db
-ehthumbs.db
+Desktop.ini
