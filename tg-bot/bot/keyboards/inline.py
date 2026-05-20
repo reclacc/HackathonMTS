@@ -109,9 +109,9 @@ def api_error_keyboard() -> InlineKeyboardMarkup:
 # --- Маршрут и фидбек ---
 
 FEEDBACK_BUTTONS: list[tuple[str, FeedbackAction]] = [
-    ("✅ Пройдено", FeedbackAction.COMPLETED),
     ("😰 Сложно", FeedbackAction.TOO_HARD),
     ("😴 Просто", FeedbackAction.TOO_EASY),
+    ("✅ Пройдено", FeedbackAction.COMPLETED),
     ("🔄 Новый маршрут", FeedbackAction.NEW_TRACK),
 ]
 
