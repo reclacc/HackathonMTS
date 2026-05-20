@@ -6,7 +6,7 @@
 import os
 import httpx
 from fastapi import FastAPI, Depends
-from schemas import UserProfileRequest, TrackResponse, StepFeedbackRequest, FeedbackResponse
+from schemas import UserProfileRequest, TrackResponse, StepFeedbackRequest, FeedbackResponse, FeedbackAction
 import models
 from database import engine, get_db
 from sqlalchemy.orm import Session
@@ -117,7 +117,10 @@ async def create_profile_and_generate_track(
     summary="Отправить обратную связь по шагу",
     tags=["Обратная связь"]
 )
-async def send_feedback(feedback: StepFeedbackRequest):
+async def send_feedback(
+    feedback: StepFeedbackRequest,
+    db: Session = Depends(get_db)
+):
     """
     Обрабатывает оценку шага пользователем.
     Если пройдено - обновляет шаг. Если сложно/просто - инициирует перестройку трека.
@@ -201,3 +204,24 @@ async def send_feedback(feedback: StepFeedbackRequest):
             "is_track_updated": False,
             "new_track": None
         }
+
+@app.get(
+    "/api/v1/track/{user_id}",
+    response_model=TrackResponse,
+    summary="Получить текущий активный маршрут пользователя",
+    tags=["Образовательный маршрут"]
+)
+async def get_user_track(user_id: int, db: Session = Depends(get_db)):
+    """
+    Находит активный трек пользователя в базе данных и возвращает его боту.
+    """
+    db_track = db.query(models.TrackModel).filter(
+        models.TrackModel.user_id == user_id,
+        models.TrackModel.is_active == True
+    ).first()
+
+    if not db_track:
+        raise HTTPException(status_code=404, detail="Активный образовательный маршрут не найден.")
+
+    # Возвращаем JSON-структуру трека, сохраненную в базе
+    return db_track.full_track_json
