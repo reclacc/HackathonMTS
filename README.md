@@ -1,93 +1,181 @@
-# template-d52f37e1
+# Progressors AI — Персональный Навигатор в Обучении
 
-Template for task: Репозиторий для работы
+**Progressors AI** — это интеллектуальная экосистема для автоматического проектирования и адаптации индивидуальных образовательных маршрутов (треков). Система собирает профиль пользователя через интерактивный опрос в Telegram, извлекает релевантный образовательный контент из локальной базы данных с помощью RAG-подхода и генерирует бесшовный пошаговый трек с использованием LLM (GigaChat). 
 
-## Getting started
+Уникальность проекта заключается в наличии **динамической обратной связи**: пользователь может оценивать шаги («Сложно», «Просто», «Новый маршрут»), после чего нейросеть «на лету» перестраивает и перебалансирует оставшуюся часть дорожной карты.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+---
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## 🚀 Архитектура системы
 
-## Add your files
+Проект реализован в виде микросервисной архитектуры, разворачиваемой через Docker Compose:
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+1. **Telegram Бот (`tg-bot/`)**: Асинхронный клиент на `Aiogram 3`. Отвечает за UX/UI, проведение интерактивного опроса из 7 шагов, сохранение состояний (FSM) и динамическую отрисовку карточек образовательного маршрута.
+2. **Бэкенд Сервер (`backend/`)**: Высокопроизводительный API-сервер на `FastAPI` + `SQLAlchemy`. Отвечает за хранение профилей пользователей, истории генераций треков, персистентность шагов обучения в PostgreSQL, а также за RAG-компонент (выборку релевантных учебных материалов).
+3. **ИИ Модуль (`ai_module/`)**: Изолированный микросервис на `FastAPI`. Отвечает за оркестрацию промптов, интеграцию с GigaChat API, десериализацию структурированных JSON-ответов от ИИ и адаптивную перегенерацию при отправке фидбека.
+4. **База данных (`db`)**: СУБД `PostgreSQL` для долгосрочного хранения сущностей пользователей, треков и библиотеки знаний.
 
+---
+
+## 📂 Структура репозитория
+
+```text
+│   .env                      # Конфигурация окружения всего проекта
+│   .env.example              # Пример файла переменных окружения
+│   .gitignore                # Исключения Git
+│   docker-compose.yml        # Оркестрация контейнеров проекта
+│   README.md                 # Данный файл руководства
+│
+├───ai_module                 # Микросервис ИИ-логики и LLM
+│       api_server.py         # FastAPI сервер ИИ-модуля
+│       config.py             # Настройки подключения к ИИ-провайдерам
+│       dialogue.py           # Логика управления контекстом и промптами
+│       Dockerfile            # Сборка ИИ-модуля
+│       README.md             
+│       requirements.txt      
+│       tutor.py              # Логика взаимодействия с GigaChat
+│
+├───backend                   # Центральный бэкенд проекта
+│       crud.py               # Операции с БД, RAG-поиск материалов
+│       database.py           # Настройка сессий SQLAlchemy
+│       Dockerfile            # Сборка бэкенда
+│       initial_materials.json# Первичная база знаний для сидинга
+│       main.py               # Эндпоинты API, маршрутизация фидбека
+│       models.py             # Схемы таблиц PostgreSQL (User, Track, Material)
+│       requirements.txt      
+│       schemas.py            # Pydantic-модели валидации контрактов данных
+│       seed.py               # Скрипт наполнения БД материалами
+│
+├───docs                      # Документация и медиа-файлы проекта
+│
+└───tg-bot                    # Клиентский Telegram-бот
+    │   Dockerfile            # Сборка бота
+    │   requirements.txt      
+    │   run.py                # Точка входа для запуска бота
+    │
+    └───bot
+        │   api_client.py     # Асинхронный HTTP-клиент к бэкенду
+        │   config.py         # Валидация токенов и таймаутов
+        │   generation.py     # Контроль отмены долгих генераций
+        │   main.py           # Инициализация aiogram диспетчера
+        │   schemas.py        # Зеркальные схемы валидации для бота
+        │   setup.py          # Инициализация меню команд
+        │   storage.py        # In-memory кэш треков на клиенте
+        │   survey_flow.py    # Хелперы очистки сообщений в чате
+        │
+        ├───formatters        # Модуль разметки HTML-текста
+        │       track.py      # Визуализатор карточек шагов
+        │
+        ├───handlers          # Обработчики событий Telegram
+        │       common.py     # Базовые команды (/start, /help)
+        │       feedback.py   # Интерактивный фидбек под шагами трека
+        │       survey.py     # Машина состояний опроса (7 вопросов)
+        │       track.py      # Навигация по карточкам трека (Вперед/Назад)
+        │
+        ├───keyboards         # Генераторы кнопок
+        │       inline.py     # Инлайн-кнопки фидбека и навигации
+        │       reply.py      # Постоянные кнопки главного меню
+        │
+        └───states            # Состояния FSM
+                survey.py     # Описание шагов профилирования
 ```
-cd existing_repo
-git remote add origin https://git.truetecharena.ru/tta/system-hack-tomsk-2026/template-d52f37e1.git
-git branch -M main
-git push -uf origin main
+
+---
+
+## ⚙️ Быстрый старт через Docker (Рекомендуется)
+
+Все сервисы упакованы и готовы к автоматическому развертыванию одной командой.
+
+### 1. Подготовка окружения
+Склонируйте репозиторий и создайте файл `.env` на основе примера в корне проекта:
+
+```bash
+cp .env.example .env
 ```
 
-## Integrate with your tools
+Откройте созданный `.env` и обязательно заполните следующие ключи:
+* `BOT_TOKEN` — токен вашего Telegram-бота, полученный от [@BotFather](https://t.me/BotFather).
+* `GIGACHAT_API_KEY` — ваш API-ключ от Сбер GigaChat API (или другого настроенного провайдера).
 
-- [ ] [Set up project integrations](https://git.truetecharena.ru/tta/system-hack-tomsk-2026/template-d52f37e1/-/settings/integrations)
+Пример готового `.env`:
+```env
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=progressors_pass_2026
+POSTGRES_DB=progressors_db
+DATABASE_URL=postgresql://postgres:progressors_pass_2026@db:5432/progressors_db
 
-## Collaborate with your team
+BOT_TOKEN=1234567890:ABCdefGhIJKlmNoPQRsTUVwxyZ
+API_BASE_URL=http://backend:8000
+API_TIMEOUT=60
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+GIGACHAT_API_KEY=Ym90X3Byb2dyZXNzb3JzX2FpX2tleV9leGFtcGxl...
+```
 
-## Test and Deploy
+### 2. Запуск приложения
+Запустите сборку и старт всех контейнеров в фоновом режиме:
 
-Use the built-in continuous integration in GitLab.
+```bash
+docker compose up -d --build
+```
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+Эта команда:
+1. Подниметинфраструктуру СУБД PostgreSQL.
+2. Соберет и запустит FastAPI-бэкенд, который автоматически выполнит миграции таблиц и наполнит базу данных (`seed.py`) учебными материалами из `initial_materials.json`.
+3. Развернет ИИ-модуль, готовый к обработке промптов.
+4. Включит Telegram-бота (начнется Polling-сессия).
 
-***
+Проверить статус контейнеров можно командой:
+```bash
+docker compose ps
+```
 
-# Editing this README
+---
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+## 🛠️ Локальный запуск компонентов для разработки (Dev-режим)
 
-## Suggestions for a good README
+Если вам необходимо вносить изменения и запускать сервисы локально, выполните следующие шаги.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+### Локальный запуск Бэкенда
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate  # для Windows: venv\Scripts\activate
+pip install -r requirements.txt
+# Убедитесь, что локальный .env содержит корректный DATABASE_URL
+uvicorn main:app --reload --port 8000
+```
 
-## Name
-Choose a self-explaining name for your project.
+### Локальный запуск Бота
+```bash
+cd tg-bot
+python -m venv venv
+source venv/bin/activate  # для Windows: venv\Scripts\activate
+pip install -r requirements.txt
+# Укажите API_BASE_URL=http://localhost:8000 в .env
+python run.py
+```
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+---
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+## 🎯 Сценарий демонстрации (Для жюри и тестирования)
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+1. Откройте чат с ботом в Telegram и отправьте команду `/start`.
+2. Нажмите кнопку **«Начать опрос»** и ответьте на 7 интерактивных вопросов (Цель, Сфера, Уровень знаний, Ваши навыки, Формат материалов, Время на учебу, Мотивация).
+3. Нажмите кнопку **«Подтвердить профиль»** — бот отправит данные на бэкенд. Бэкенд выберет из базы контекст (RAG) и передаст в ИИ-модуль.
+4. Вы получите красивую карточку первого шага вашего трека с кнопками навигации (`⬅️`, `1/N`, `➡️`) и блоком кнопок обратной связи.
+5. **Тест адаптивности:**
+   * Нажмите на кнопку **«😰 Сложно»** или **«😴 Просто»** на любом из шагов. Нейросеть моментально проанализирует контекст текущего трека и перестроит оставшиеся шаги, усложнив или упростив материалы.
+   * Нажмите кнопку **«🔄 Новый маршрут»**. Бэкенд сгенерирует абсолютно новый учебный трек с нуля, обнулив текущий прогресс и полностью перерисовав карточки в интерфейсе бота.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+---
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+## 📡 Основные контракты взаимодействия (API)
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+### 1. `POST /api/v1/profile`
+Принимает структурированный профиль из опроса. Возвращает массив шагов `TrackResponse`.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+### 2. `POST /api/v1/feedback`
+Принимает тип фидбека от конкретного шага (`StepFeedbackRequest`).
+* Если `action == "completed"` — обновляет указатель текущего шага в базе данных (`current_step + 1`).
+* Если `action == "new_track"` — бэкенд инициирует полную регенерацию дорожной карты с нуля.
+* Если `action` равен `"too_hard"` или `"too_easy"` — ИИ-модуль адаптирует трек, а бэкенд деактивирует прошлый маршрут и сохраняет измененную структуру. Возвращает схему `FeedbackResponse` с флагом `is_track_updated: true`.

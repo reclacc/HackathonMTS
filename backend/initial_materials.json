@@ -1,0 +1,299 @@
+[
+  {
+    "title": "Программирование на Python (Базовый курс)",
+    "url": "https://stepik.org/course/67",
+    "source": "Stepik",
+    "duration": "24 часа",
+    "description": "Легендарный бесплатный курс по основам Python: основы синтаксиса, циклы, строки, списки и функции.",
+    "sphere": "Программирование",
+    "difficulty": "beginner"
+  },
+  {
+    "title": "Python - Полный Курс по Python [15 ЧАСОВ]",
+    "url": "https://www.youtube.com/watch?v=cfJrtx-k96U",
+    "source": "YouTube",
+    "duration": "15 часов",
+    "description": "Руководство по базовому синтаксису Python с нуля (переменные, циклы, условия, функции)",
+    "sphere": "Программирование",
+    "difficulty": "beginner"
+  },
+  {
+    "title": "Поколение Python: курс для начинающих",
+    "url": "https://stepik.org/course/58852",
+    "source": "Stepik",
+    "duration": "40 часов",
+    "description": "Легендарный и самый популярный курс для старта с нуля. Очень подробная теория, интерактивные задачи и мощное комьюнити в комментариях.",
+    "sphere": "Программирование",
+    "difficulty": "beginner"
+  },
+  {
+    "title": "Инди-курс программирования на Python",
+    "url": "https://stepik.org/course/63085",
+    "source": "Stepik",
+    "duration": "35 часов",
+    "description": "Отличный авторский курс от egoroff_channel. Направлен на то, чтобы развить алгоритмическое мышление у новичков с помощью сотен практических задач.",
+    "sphere": "Программирование",
+    "difficulty": "beginner"
+  },
+  {
+    "title": "Добрый, добрый Python с Сергеем Балакиревым",
+    "url": "https://stepik.org/course/104719",
+    "source": "Stepik",
+    "duration": "30 часов",
+    "description": "Базовый курс с упором на понимание внутренней логики языка. Содержит понятные видеоуроки и автоматический тренажер для проверки кода.",
+    "sphere": "Программирование",
+    "difficulty": "beginner"
+  },
+  {
+    "title": "Основы Git",
+    "url": "https://stepik.org/course/3145",
+    "source": "Stepik",
+    "duration": "6 часов",
+    "description": "Короткий базовый курс по системе контроля версий. Необходимый фундамент для любого начинающего разработчика, чтобы уметь сохранять свой код и работать в команде.",
+    "sphere": "Программирование",
+    "difficulty": "beginner"
+  },
+  {
+    "title": "Веб-разработка для начинающих: HTML и CSS",
+    "url": "https://stepik.org/course/38218",
+    "source": "Stepik",
+    "duration": "18 часов",
+    "description": "Вводный курс по верстке сайтов. Подойдет тем, кто хочет понять основы фронтенда, создавать простые веб-страницы и разобраться, как устроен интернет.",
+    "sphere": "Программирование",
+    "difficulty": "beginner"
+  },
+  {
+    "title": "Поколение Python: курс для продвинутых",
+    "url": "https://stepik.org/course/68343",
+    "source": "Stepik",
+    "duration": "90 часов",
+    "description": "Курс знакомит с такими возможностями языка Python, как двумерные массивы, кортежи, множества, словари и многое другое",
+    "sphere": "Программирование",
+    "difficulty": "middle"
+  },
+  {
+    "title": "Асинхронный python без головной боли",
+    "url": "https://habr.com/ru/articles/667630/",
+    "source": "Habr",
+    "duration": "40 минут",
+    "description": "Глубокий разбор работы event loop, корутин, тасок и типичных ошибок при разработке асинхронных приложений.",
+    "sphere": "Программирование",
+    "difficulty": "middle"
+  },
+  {
+    "title": "Python: основы и применение",
+    "url": "https://stepik.org/course/512",
+    "source": "Stepik",
+    "duration": "25 часов",
+    "description": "Курс от Института биоинформатики. Идеально подходит как следующий шаг после базы: здесь разбираются ООП (классы и наследование), обработка исключений, итераторы, генераторы и работа с API.",
+    "sphere": "Программирование",
+    "difficulty": "middle"
+  },
+  {
+    "title": "Автоматизация тестирования с помощью Selenium и Python",
+    "url": "https://stepik.org/course/575",
+    "source": "Stepik",
+    "duration": "30 часов",
+    "description": "Практический курс для тех, кто уже знает базу Python и хочет применить её в автоматизации. Учит писать UI-тесты, работать с фреймворком PyTest и паттерном Page Object.",
+    "sphere": "Программирование",
+    "difficulty": "middle"
+  },
+  {
+    "title": "Figma с нуля - Бесплатный подробный курс",
+    "url": "https://www.youtube.com/playlist?list=PL_jKgaFUK_61qfiabt4NY_KkHLIC4Z4hP",
+    "source": "YouTube",
+    "duration": "5 часов",
+    "description": "Пошаговый туториал по Figma: работа со слоями, компонентами, вариантами и сетками для UI/UX.",
+    "sphere": "Дизайн",
+    "difficulty": "beginner"
+  },
+  {
+    "title": "Как создать дизайн сайта?",
+    "url": "https://www.youtube.com/watch?v=JX67SiE1BLA",
+    "source": "YouTube",
+    "duration": "1 час",
+    "description": "Видео-разбор работы в редакторах, основ типографики и создания макетов для новичков на примере.",
+    "sphere": "Дизайн",
+    "difficulty": "beginner"
+  },
+{
+    "title": "Бесплатный курс по Figma с нуля. UI/UX дизайн для новичков",
+    "url": "https://stepik.org/course/250391/promo",
+    "source": "Stepik",
+    "duration": "4 часа",
+    "description": "Интерактивный курс по основам Figma: от знакомства с интерфейсом до работы с Auto Layout, стилями и построения полноценного UI Kit.",
+    "sphere": "Дизайн",
+    "difficulty": "beginner"
+  },
+  {
+    "title": "Введение в дизайн",
+    "url": "https://stepik.org/course/94293/promo",
+    "source": "Stepik",
+    "duration": "6 часов",
+    "description": "Мини-экскурсия по ключевым направлениям дизайна (UX/UI, Motion, Visual), рассказывающая о необходимых софт- и хард-скиллах для старта.",
+    "sphere": "Дизайн",
+    "difficulty": "beginner"
+  },
+  {
+    "title": "Основы дизайна интерфейсов",
+    "url": "https://stepik.org/course/53334/info",
+    "source": "Stepik",
+    "duration": "3 часа",
+    "description": "Экспресс-курс, знакомящий с понятиями юзабилити, User Experience (UX), а также базовыми принципами и законами хорошего интерфейсного дизайна.",
+    "sphere": "Дизайн",
+    "difficulty": "beginner"
+  },
+  {
+    "title": "Основы веб-дизайна — Обучение с нуля",
+    "url": "https://live.skillbox.ru/playlists/design/veb-dizain/",
+    "source": "Skillbox Live",
+    "duration": "15 часов",
+    "description": "Открытый плейлист практических лекций о композиции, сетках, веб-типографике и создании своего первого экрана в графических редакторах.",
+    "sphere": "Дизайн",
+    "difficulty": "beginner"
+  },
+  {
+    "title": "Figma с нуля — Полный бесплатный курс",
+    "url": "https://www.youtube.com/watch?v=g4b675xPWQE",
+    "source": "YouTube",
+    "duration": "6 часов",
+    "description": "Полный практический разбор инструментов Figma: создание микротем, фреймов, работа с компонентами и подготовка макета к передаче разработчикам.",
+    "sphere": "Дизайн",
+    "difficulty": "beginner"
+  },
+  {
+    "title": "Типографика в вебе и сложные композиции",
+    "url": "https://www.youtube.com/watch?v=MulF0MG0VdU",
+    "source": "YouTube",
+    "duration": "1.5 часа",
+    "description": "Углубленный лекционный стрим от арт-директора студии UPROCK о работе со шрифтовыми парами, акциденцией и нестандартной сеткой в интерфейсах.",
+    "sphere": "Дизайн",
+    "difficulty": "middle"
+  },
+  {
+    "title": "Что такое Figma Variables (Переменные) и как с ними работать",
+    "url": "https://www.youtube.com/watch?v=b3c4orNmsXQ",
+    "source": "YouTube",
+    "duration": "45 минут",
+    "description": "Продвинутый урок по использованию переменных (Variables) и Auto Layout для настройки темной/светлой темы и создания гибких адаптивных компонентов.",
+    "sphere": "Дизайн",
+    "difficulty": "middle"
+  },
+  {
+    "title": "Основы теории вероятностей и математической статистики для UX-аналитиков",
+    "url": "https://stepik.org/course/76/promo",
+    "source": "Stepik",
+    "duration": "4 часа",
+    "description": "Фундаментальный курс по матстатике и научным методам анализа данных. Необходим UX-дизайнерам уровня Middle для проведения качественных A/B тестов и валидации интерфейсных гипотез.",
+    "sphere": "Дизайн",
+    "difficulty": "middle"
+  },
+  {
+    "title": "Продвинутый фронтенд: компоненты лендинга",
+    "url": "https://stepik.org/course/244364/",
+    "source": "Stepik",
+    "duration": "10 часов",
+    "description": "Курс, в котором рассматриваются нетривиальные компоненты лендинга которые часто возникают на практике",
+    "sphere": "Дизайн",
+    "difficulty": "middle"
+  },
+  {
+    "title": "Маркетинг",
+    "url": "https://stepik.org/course/47483/promo",
+    "source": "Stepik",
+    "duration": "15 часов",
+    "description": "Базовый курс по маркетингу: методы сегментирования, товарная и ценовая политика, стратегическое планирование.",
+    "sphere": "Маркетинг",
+    "difficulty": "beginner"
+  },
+  {
+    "title": "Маркетинг за 3 часа с нуля - бесплатный курс",
+    "url": "https://www.youtube.com/watch?v=BB39qYx_Fho",
+    "source": "YouTube",
+    "duration": "3 часа",
+    "description": "Вводный курс по основам маркетинга, который объясняет ключевые концепции - от целевой аудитории и MVP до продаж, CRM и продвижения при ограниченном бюджете.",
+    "sphere": "Маркетинг",
+    "difficulty": "beginner"
+  },
+  {
+    "title": "SEO Продвижение Сайтов в ТОП-1 – Бесплатный курс 2026",
+    "url": "https://www.youtube.com/playlist?list=PLkOvrhXD_9Pvf3aWqXb5TXPdk-2AVdaYP",
+    "source": "YouTube",
+    "duration": "10 часов",
+    "description": "Практический курс по SEO-продвижению сайтов в Google, который с нуля обучает выводу сайта в ТОП через семантику, техническую оптимизацию, аналитику, линкбилдинг и современные SEO-инструменты.",
+    "sphere": "Маркетинг",
+    "difficulty": "beginner"
+  },
+  {
+    "title": "Юнит-экономика для digital-продуктов: Полный разбор",
+    "url": "https://habr.com/ru/articles/529952/",
+    "source": "Habr",
+    "duration": "10 минут",
+    "description": "Статья про инкрементальность, атрибуцию и проблему покупки своей органики.",
+    "sphere": "Маркетинг",
+    "difficulty": "middle"
+  },
+  {
+    "title": "Продвинутый курс SEO аналитика: интернет-маркетинг",
+    "url": "https://www.youtube.com/watch?v=rOB9yUAv5EA",
+    "source": "YouTube",
+    "duration": "3 часа",
+    "description": "Глубокий доклад по клиентскому SEO и интернет-маркетингу: научный подход к аудиту, семантике, контенту, ссылкам, коммерческой и прогнозной аналитике.",
+    "sphere": "Маркетинг",
+    "difficulty": "middle"
+  },
+  {
+    "title": "Анализ данных просто и доступно",
+    "url": "https://stepik.org/course/73952",
+    "source": "Stepik",
+    "duration": "25 часов",
+    "description": "Курс знакомит с основами анализа данных, практическими примерами из жизни, инструментами (включая Orange) и базовыми алгоритмами.",
+    "sphere": "Аналитика",
+    "difficulty": "beginner"
+  },
+  {
+    "title": "Кто такой аналитик данных: руководство для новичков",
+    "url": "https://www.youtube.com/watch?v=6a2lFV9uedE",
+    "source": "YouTube",
+    "duration": "20 минут",
+    "description": "Видео объясняет, кто такой аналитик данных, какие задачи он решает, какие навыки нужны и с чего начать путь в профессию.",
+    "sphere": "Аналитика",
+    "difficulty": "beginner"
+  },
+  {
+    "title": "Самая ПОЛНАЯ и ПОНЯТНАЯ лекция по A/B тестам",
+    "url": "https://www.youtube.com/watch?v=FEI1OA-zgb8",
+    "source": "YouTube",
+    "duration": "2 часа",
+    "description": "Глубокая лекция по проведению A/B-тестирования для продуктовых аналитиков. Разбор метрик, гипотез, статистической значимости, p-value, доверительных интервалов, типичных ошибок и инструментов.",
+    "sphere": "Аналитика",
+    "difficulty": "middle"
+  },
+  {
+    "title": "База английской грамматики",
+    "url": "https://stepik.org/course/2905",
+    "source": "Stepik",
+    "duration": "18 часов",
+    "description": "Базовый грамматический курс: времена Simple, построение предложений и повседневный словарь.",
+    "sphere": "Языки",
+    "difficulty": "beginner"
+  },
+  {
+    "title": "АНГЛИЙСКИЙ ЯЗЫК С НУЛЯ ДО АВТОМАТИЗМА - УРОК 1",
+    "url": "https://www.youtube.com/watch?v=Hp9wUEDasY4",
+    "source": "YouTube",
+    "duration": "25 минут",
+    "description": "Классический вводный урок английского для начинающих с нуля. Простые объяснения, базовая грамматика, произношение и первые разговорные фразы.",
+    "sphere": "Языки",
+    "difficulty": "beginner"
+  },
+  {
+    "title": "English for Engineers",
+    "url": "https://stepik.org/course/194917",
+    "source": "Stepik",
+    "duration": "5 часов",
+    "description": "Ккурс предназначен для освоения специализированной лексики, необходимой для чтения тех. документации, общения с иностранными коллегами и заказчиками, а также для понимания и использования международной терминологии.",
+    "sphere": "Языки",
+    "difficulty": "middle"
+  }
+]
