@@ -3,10 +3,14 @@
 Инициализирует FastAPI сервер и описывает эндпоинты для работы с фронтендом/ботом.
 """
 
-from fastapi import FastAPI
+import os
+import httpx
+from fastapi import FastAPI, Depends
 from schemas import UserProfileRequest, TrackResponse, StepFeedbackRequest, FeedbackResponse
 import models
-from database import engine
+from database import engine, get_db
+from sqlalchemy.orm import Session
+import crud
 
 # Автоматически создаются таблицы в PostgreSQL при запуске приложения
 models.Base.metadata.create_all(bind=engine)
@@ -18,28 +22,93 @@ app = FastAPI(
     version="1.0.0"
 )
 
+# Базовый URL для микросервиса ИИ (извлекается из .env, по умолчанию имя сервиса в docker-compose)
+AI_SERVICE_BASE_URL = os.getenv("AI_SERVICE_URL", "http://ai_service:8001").rstrip("/")
+
 @app.post(
     "/api/v1/profile", 
     response_model=TrackResponse,
     summary="Создать профиль и получить маршрут",
     tags=["Образовательный маршрут"]
 )
-async def create_profile_and_generate_track(profile: UserProfileRequest):
+async def create_profile_and_generate_track(
+    profile: UserProfileRequest, 
+    db: Session = Depends(get_db)
+):
     """
     Принимает данные опроса пользователя, сохраняет профиль в БД 
     и инициирует генерацию образовательного трека через AI-модуль.
-    
-    Временно возвращает заглушку (mock-data) для настройки клиента.
     """
-    # TODO: Реализовать сохранение profile в БД
-    # TODO: Реализовать запрос к RAG-системе для получения списка материалов
-    # TODO: Вызвать функцию генерации у AI-модуля
     
-    return {
-        "track_title": "Заглушка: Маршрут генерируется",
-        "track_description": "Данные успешно получены сервером. В разработке...",
-        "steps": []
+    # Сохранение профиля в бд
+    db_user = db.query(models.UserModel).filter(models.UserModel.telegram_id == profile.user_id).first()
+    
+    user_data = {
+        "goal": profile.goal,
+        "sphere": profile.sphere,
+        "current_level": profile.current_level,
+        "skills": profile.skills,
+        "preferred_format": profile.preferred_format,
+        "hours_per_week": profile.hours_per_week,
+        "motivation": profile.motivation
     }
+    
+    if not db_user:
+        db_user = models.UserModel(telegram_id=profile.user_id, **user_data)
+        db.add(db_user)
+    else:
+        for key, value in user_data.items():
+            setattr(db_user, key, value)
+    
+    db.commit()
+
+    # Получение материалов (RAG)
+    relevant_materials = crud.get_relevant_materials(
+        db=db, 
+        sphere=profile.sphere, 
+        current_level=profile.current_level
+    )
+    
+    # HTTP-запрос к микросервису ИИ
+    payload_for_ai = {
+        "profile": profile.model_dump(),
+        "available_materials": relevant_materials
+    }
+    
+    ai_endpoint = f"{AI_SERVICE_BASE_URL}/api/v1/profile"
+    
+    try:
+        # 60 секунд, т.к. GigaChat генерирует ответ порциями
+        async with httpx.AsyncClient(timeout=60.0) as client:
+            response = await client.post(ai_endpoint, json=payload_for_ai)
+            response.raise_for_status()
+            track_data = response.json()
+            
+            # Сохранение сгенерированного трека в базу данных
+            # Деактивируются прошлые треки пользователя, если они были
+            db.query(models.TrackModel).filter(
+                models.TrackModel.user_id == profile.user_id,
+                models.TrackModel.is_active == True
+            ).update({"is_active": False})
+            
+            # Создаем новую запись трека
+            db_track = models.TrackModel(
+                user_id=profile.user_id,
+                current_step=1,
+                is_active=True,
+                full_track_json=track_data # Схема от ИИ идёт целиком в JSON-колонку
+            )
+            db.add(db_track)
+            db.commit()
+            
+            return track_data
+
+    except httpx.RequestError as exc:
+        print(f"Ошибка связи с AI сервисом: {exc}")
+        raise HTTPException(status_code=503, detail="Нейросеть временно недоступна. Попробуйте позже.")
+    except httpx.HTTPStatusError as exc:
+        print(f"AI сервис вернул ошибку {exc.response.status_code}: {exc.response.text}")
+        raise HTTPException(status_code=502, detail="Ошибка генерации маршрута искусственным интеллектом.")
 
 
 @app.post(
@@ -50,15 +119,85 @@ async def create_profile_and_generate_track(profile: UserProfileRequest):
 )
 async def send_feedback(feedback: StepFeedbackRequest):
     """
-    Обрабатывает нажатие кнопок ('Сложно', 'Просто', 'Пройдено') под материалом.
-    При необходимости запускает перегенерацию маршрута.
+    Обрабатывает оценку шага пользователем.
+    Если пройдено - обновляет шаг. Если сложно/просто - инициирует перестройку трека.
     """
-    # TODO: Найти пользователя и текущий маршрут в БД
-    # TODO: Если feedback.action == 'too_hard', инициировать перестройку маршрута через AI
-    
-    return {
-        "status": "success",
-        "message": f"Получен фидбек '{feedback.action}' на шаг {feedback.step_number}",
-        "is_track_updated": False,
-        "new_track": None
+    # Поиск пользователя и его текущего активного трек в БД
+    db_user = db.query(models.UserModel).filter(models.UserModel.telegram_id == feedback.user_id).first()
+    db_track = db.query(models.TrackModel).filter(
+        models.TrackModel.user_id == feedback.user_id,
+        models.TrackModel.is_active == True
+    ).first()
+
+    if not db_user or not db_track:
+        raise HTTPException(status_code=404, detail="Активный образовательный маршрут не найден.")
+
+    # Сценарий А: Пользователь успешно зафиксировал прохождение шага
+    if feedback.action == FeedbackAction.COMPLETED:
+        db_track.current_step = feedback.step_number + 1
+        db.commit()
+        return {
+            "status": "success",
+            "message": f"Поздравляем! Шаг {feedback.step_number} успешно пройден. Переходим к следующему!",
+            "is_track_updated": False,
+            "new_track": None
+        }
+
+    # Сценарий Б: Требуется адаптивное изменение трека нейросетью (Сложно / Просто / Сброс)
+    # Сборка актуальных материалов для RAG-контекста
+    relevant_materials = crud.get_relevant_materials(
+        db=db, 
+        sphere=db_user.sphere,
+        current_level=db_user.current_level
+    )
+
+    # Упаковываем полный контекст в структуру StepFeedbackRequest ИИ-модуля
+    payload_for_ai = {
+        "user_id": feedback.user_id,
+        "step_number": feedback.step_number,
+        "action": feedback.action.value,
+        "current_track": db_track.full_track_json,
+        "profile": {
+            "user_id": db_user.telegram_id,
+            "goal": db_user.goal,
+            "sphere": db_user.sphere,
+            "current_level": db_user.current_level,
+            "skills": db_user.skills or "",
+            "preferred_format": db_user.preferred_format or "mixed",
+            "hours_per_week": db_user.hours_per_week or 10,
+            "motivation": db_user.motivation or ""
+        },
+        "available_materials": relevant_materials
     }
+
+    ai_endpoint = f"{AI_SERVICE_BASE_URL}/api/v1/feedback"
+
+    try:
+        async with httpx.AsyncClient(timeout=60.0) as client:
+            response = await client.post(ai_endpoint, json=payload_for_ai)
+            response.raise_for_status()
+            ai_response = response.json()
+
+            # Если ИИ успешно перестроил маршрут, сохраняем его как активный
+            if ai_response.get("is_track_updated") and ai_response.get("new_track"):
+                db_track.is_active = False
+                
+                new_db_track = models.TrackModel(
+                    user_id=feedback.user_id,
+                    current_step=1,
+                    is_active=True,
+                    full_track_json=ai_response["new_track"]
+                )
+                db.add(new_db_track)
+                db.commit()
+
+            return ai_response
+
+    except (httpx.RequestError, httpx.HTTPStatusError) as exc:
+        print(f"Ошибка перестройки трека в AI модуле: {exc}")
+        return {
+            "status": "error",
+            "message": "Не удалось адаптировать маршрут в нейросети, но Ваш отзыв зафиксирован локально.",
+            "is_track_updated": False,
+            "new_track": None
+        }

@@ -26,9 +26,9 @@ class UserProfileRequest(BaseModel):
     user_id: int = Field(..., description="Уникальный идентификатор пользователя в telegram")
     goal: str = Field(..., example="Python developer", description="Глобальная цель обучения")
     sphere: str = Field(..., example="Программирование", description="Область интересов")
-    current_level: str = Field(..., example="beginner (новичок)", description="Самооценка текущего уровня")
+    current_level: str = Field(..., example="beginner", description="Самооценка текущего уровня")
     skills: str = Field(..., example="Python, html", description="Имеющиеся навыки (строкой или списком)")
-    preferred_format: str = Field(..., example="mixed (всё вместе)", description="Предпочитаемый формат материалов")
+    preferred_format: str = Field(..., example="mixed", description="Предпочитаемый формат материалов")
     hours_per_week: int = Field(..., example=14, description="Количество часов, доступных для обучения в неделю")
     motivation: str = Field(..., example="новая профессия", description="Основной мотиватор пользователя")
 
