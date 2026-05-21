@@ -2,7 +2,7 @@
 Модуль содержит SQLAlchemy-модели (описание таблиц базы данных).
 """
 
-from sqlalchemy import Column, Integer, String, JSON, ForeignKey, Boolean
+from sqlalchemy import Column, BigInteger, Integer, String, JSON, ForeignKey, Boolean
 from sqlalchemy.orm import relationship
 from database import Base
 
@@ -13,7 +13,7 @@ class UserModel(Base):
     __tablename__ = "users"
 
     # В качестве id используется telegram_id, пришедший от бота
-    telegram_id = Column(Integer, primary_key=True, index=True)
+    telegram_id = Column(BigInteger, primary_key=True, index=True)
     goal = Column(String, nullable=False)
     sphere = Column(String, nullable=False)
     current_level = Column(String, nullable=False)
@@ -51,7 +51,7 @@ class TrackModel(Base):
     __tablename__ = "tracks"
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    user_id = Column(Integer, ForeignKey("users.telegram_id"), nullable=False)
+    user_id = Column(BigInteger, ForeignKey("users.telegram_id"), nullable=False)
     current_step = Column(Integer, default=1, nullable=False)
     is_active = Column(Boolean, default=True)
     

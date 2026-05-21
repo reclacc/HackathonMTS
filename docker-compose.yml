@@ -36,6 +36,8 @@ services:
   ai_service:
     build: ./ai_module
     container_name: progressors_ai
+    dns:
+      - 1.1.1.1
     ports:
       - "8001:8001"
     environment:
@@ -46,6 +48,8 @@ services:
   tg_bot:
     build: ./tg-bot
     container_name: progressors_tg_bot
+    dns:
+      - 1.1.1.1
     environment:
       - BOT_TOKEN=${BOT_TOKEN}
       - API_BASE_URL=http://backend:8000

@@ -5,7 +5,7 @@
 
 import os
 import httpx
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, HTTPException
 from schemas import UserProfileRequest, TrackResponse, StepFeedbackRequest, FeedbackResponse, FeedbackAction
 import models
 from database import engine, get_db
