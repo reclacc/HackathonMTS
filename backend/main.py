@@ -6,7 +6,15 @@
 import os
 import httpx
 from fastapi import FastAPI, Depends, HTTPException
-from schemas import UserProfileRequest, TrackResponse, StepFeedbackRequest, FeedbackResponse, FeedbackAction
+from schemas import (
+    UserProfileRequest,
+    TrackResponse,
+    StepFeedbackRequest,
+    FeedbackResponse,
+    FeedbackAction,
+    SphereFeedbackRequest,
+    SphereFeedbackResponse,
+)
 import models
 from database import engine, get_db
 from sqlalchemy.orm import Session
@@ -24,6 +32,52 @@ app = FastAPI(
 
 # Базовый URL для микросервиса ИИ (извлекается из .env, по умолчанию имя сервиса в docker-compose)
 AI_SERVICE_BASE_URL = os.getenv("AI_SERVICE_URL", "http://ai_service:8001").rstrip("/")
+
+
+def _unsupported_sphere_detail(
+    db: Session,
+    *,
+    user_id: int,
+    sphere: str,
+    goal: str | None = None,
+    save_feedback: bool = True,
+) -> dict:
+    sphere = crud.normalize_sphere(sphere)
+    feedback_saved = False
+    if save_feedback:
+        crud.save_sphere_feedback(db, user_id=user_id, sphere=sphere, goal=goal)
+        feedback_saved = True
+    return {
+        "code": "unsupported_sphere",
+        "message": (
+            f"К сожалению, сфера «{sphere}» пока не поддерживается для персонального "
+            f"маршрута с ИИ.\n\n"
+            f"Мы сохранили ваш запрос — команда добавит материалы, когда сможет.\n"
+            f"А пока можете начать с подборок ниже."
+        ),
+        "sphere": sphere,
+        "fallback_materials": crud.get_fallback_navigators(sphere),
+        "feedback_saved": feedback_saved,
+    }
+
+
+def _require_sphere_for_ai(
+    db: Session,
+    *,
+    user_id: int,
+    sphere: str,
+    current_level: str,
+    goal: str | None = None,
+) -> list:
+    if not crud.sphere_ready_for_ai(db, sphere, current_level):
+        raise HTTPException(
+            status_code=400,
+            detail=_unsupported_sphere_detail(
+                db, user_id=user_id, sphere=sphere, goal=goal
+            ),
+        )
+    return crud.get_relevant_materials(db, sphere, current_level)
+
 
 def enforce_single_material(track_data: dict) -> dict:
     """
@@ -75,13 +129,14 @@ async def create_profile_and_generate_track(
     
     db.commit()
 
-    # Получение материалов (RAG)
-    relevant_materials = crud.get_relevant_materials(
-        db=db, 
-        sphere=profile.sphere, 
-        current_level=profile.current_level
+    relevant_materials = _require_sphere_for_ai(
+        db,
+        user_id=profile.user_id,
+        sphere=profile.sphere,
+        current_level=profile.current_level,
+        goal=profile.goal,
     )
-    
+
     # HTTP-запрос к микросервису ИИ
     payload_for_ai = {
         "profile": profile.model_dump(),
@@ -126,6 +181,29 @@ async def create_profile_and_generate_track(
 
 
 @app.post(
+    "/api/v1/sphere-feedback",
+    response_model=SphereFeedbackResponse,
+    summary="Предложить новую сферу для каталога",
+    tags=["Обратная связь"],
+)
+async def submit_sphere_feedback(
+    body: SphereFeedbackRequest,
+    db: Session = Depends(get_db),
+):
+    crud.save_sphere_feedback(
+        db,
+        user_id=body.user_id,
+        sphere=body.sphere,
+        goal=body.goal,
+        comment=body.comment,
+    )
+    return {
+        "status": "success",
+        "message": "Спасибо! Мы учли вашу сферу и постараемся добавить материалы.",
+    }
+
+
+@app.post(
     "/api/v1/feedback", 
     response_model=FeedbackResponse,
     summary="Отправить обратную связь по шагу",
@@ -164,13 +242,14 @@ async def send_feedback(
     if feedback.action == FeedbackAction.NEW_TRACK:
         print(f"🔄 Запрос нового маршрута с нуля для пользователя {feedback.user_id}")
         
-        # Собираем актуальные материалы (RAG)
-        relevant_materials = crud.get_relevant_materials(
-            db=db, 
+        relevant_materials = _require_sphere_for_ai(
+            db,
+            user_id=feedback.user_id,
             sphere=db_user.sphere,
-            current_level=db_user.current_level
+            current_level=db_user.current_level,
+            goal=db_user.goal,
         )
-        
+
         # Отправляем в ИИ-микросервис на эндпоинт первичного профиля
         ai_endpoint = f"{AI_SERVICE_BASE_URL}/api/v1/profile"
         payload_for_ai = {
@@ -220,11 +299,25 @@ async def send_feedback(
             raise HTTPException(status_code=502, detail="Ошибка генерации нового маршрута через ИИ.")
 
     # Сценарий В: Адаптивное изменение трека нейросетью (Сложно / Просто)
-    relevant_materials = crud.get_relevant_materials(
-        db=db, 
-        sphere=db_user.sphere,
-        current_level=db_user.current_level
-    )
+    try:
+        relevant_materials = _require_sphere_for_ai(
+            db,
+            user_id=feedback.user_id,
+            sphere=db_user.sphere,
+            current_level=db_user.current_level,
+            goal=db_user.goal,
+        )
+    except HTTPException as exc:
+        detail = exc.detail if isinstance(exc.detail, dict) else {}
+        return {
+            "status": "error",
+            "message": detail.get(
+                "message",
+                "Сфера не поддерживается для адаптации маршрута через ИИ.",
+            ),
+            "is_track_updated": False,
+            "new_track": None,
+        }
 
     payload_for_ai = {
         "user_id": feedback.user_id,

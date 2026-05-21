@@ -62,3 +62,10 @@ class FeedbackResponse(BaseModel):
     message: str
     is_track_updated: bool
     new_track: Optional[TrackResponse] = None
+
+
+class SphereFeedbackRequest(BaseModel):
+    user_id: int
+    sphere: str
+    goal: Optional[str] = None
+    comment: Optional[str] = None

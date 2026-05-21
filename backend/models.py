@@ -2,7 +2,7 @@
 Модуль содержит SQLAlchemy-модели (описание таблиц базы данных).
 """
 
-from sqlalchemy import Column, BigInteger, Integer, String, JSON, ForeignKey, Boolean
+from sqlalchemy import Column, BigInteger, Integer, String, Text, JSON, ForeignKey, Boolean
 from sqlalchemy.orm import relationship
 from database import Base
 
@@ -60,3 +60,16 @@ class TrackModel(Base):
 
     # Обратная связь для связи с моделью User
     user = relationship("UserModel", back_populates="tracks")
+
+
+class SphereFeedbackModel(Base):
+    """
+    Запросы пользователей на новые сферы (например, ввели своё в «Другое»).
+    """
+    __tablename__ = "sphere_feedback"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    user_id = Column(BigInteger, nullable=False, index=True)
+    sphere = Column(String, nullable=False)
+    goal = Column(String, nullable=True)
+    comment = Column(Text, nullable=True)

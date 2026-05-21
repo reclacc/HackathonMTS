@@ -23,7 +23,7 @@ LEVELS = [
 FORMATS = [
     ("Видео", "video"),
     ("Статьи", "text"),
-    ("Всё вместе", "mixed"),
+    ("Статьи + Видео", "mixed"),
 ]
 
 HOURS_OPTIONS = [5, 10, 15, 20]
@@ -36,13 +36,32 @@ MOTIVATIONS = [
     ("Другой ответ", "other"),
 ]
 
+SURVEY_BACK_CALLBACK = "survey:back"
+
+
+def _with_survey_back(markup: InlineKeyboardMarkup) -> InlineKeyboardMarkup:
+    rows = [list(row) for row in markup.inline_keyboard]
+    rows.append(
+        [InlineKeyboardButton(text="⬅️ Назад", callback_data=SURVEY_BACK_CALLBACK)]
+    )
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def survey_back_keyboard() -> InlineKeyboardMarkup:
+    """Только «Назад» — для шагов с вводом текста."""
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="⬅️ Назад", callback_data=SURVEY_BACK_CALLBACK)]
+        ]
+    )
+
 
 def sphere_keyboard() -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
     for label in SPHERES:
         builder.button(text=label, callback_data=f"sphere:{label}")
     builder.adjust(2)
-    return builder.as_markup()
+    return _with_survey_back(builder.as_markup())
 
 
 def level_keyboard() -> InlineKeyboardMarkup:
@@ -50,7 +69,7 @@ def level_keyboard() -> InlineKeyboardMarkup:
     for label, value in LEVELS:
         builder.button(text=label, callback_data=f"level:{value}")
     builder.adjust(1)
-    return builder.as_markup()
+    return _with_survey_back(builder.as_markup())
 
 
 def format_keyboard() -> InlineKeyboardMarkup:
@@ -58,7 +77,7 @@ def format_keyboard() -> InlineKeyboardMarkup:
     for label, value in FORMATS:
         builder.button(text=label, callback_data=f"format:{value}")
     builder.adjust(2)
-    return builder.as_markup()
+    return _with_survey_back(builder.as_markup())
 
 
 def hours_keyboard() -> InlineKeyboardMarkup:
@@ -67,7 +86,7 @@ def hours_keyboard() -> InlineKeyboardMarkup:
         builder.button(text=f"{h} ч/нед", callback_data=f"hours:{h}")
     builder.button(text="Другое число", callback_data="hours:custom")
     builder.adjust(2)
-    return builder.as_markup()
+    return _with_survey_back(builder.as_markup())
 
 
 def motivation_keyboard() -> InlineKeyboardMarkup:
@@ -75,17 +94,19 @@ def motivation_keyboard() -> InlineKeyboardMarkup:
     for label, value in MOTIVATIONS:
         builder.button(text=label, callback_data=f"motivation:{value}")
     builder.adjust(1)
-    return builder.as_markup()
+    return _with_survey_back(builder.as_markup())
 
 
 def confirm_profile_keyboard() -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [
-                InlineKeyboardButton(text="✅ Отправить", callback_data="profile:send"),
-                InlineKeyboardButton(text="✏️ Заново", callback_data="profile:restart"),
+    return _with_survey_back(
+        InlineKeyboardMarkup(
+            inline_keyboard=[
+                [
+                    InlineKeyboardButton(text="✅ Отправить", callback_data="profile:send"),
+                    InlineKeyboardButton(text="✏️ Заново", callback_data="profile:restart"),
+                ]
             ]
-        ]
+        )
     )
 
 
@@ -93,6 +114,14 @@ def generating_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
             [InlineKeyboardButton(text="❌ Отменить ожидание", callback_data="generate:cancel")],
+        ]
+    )
+
+
+def unsupported_sphere_keyboard() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="🎯 Новый опрос", callback_data="profile:restart")],
         ]
     )
 

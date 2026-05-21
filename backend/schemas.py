@@ -77,6 +77,19 @@ class TrackResponse(BaseModel):
     steps: List[TrackStep] = Field(..., description="Массив шагов маршрута в хронологическом порядке")
 
 
+class SphereFeedbackRequest(BaseModel):
+    """Запрос на добавление новой сферы в каталог."""
+    user_id: int = Field(..., description="Telegram user id")
+    sphere: str = Field(..., description="Название сферы от пользователя")
+    goal: Optional[str] = Field(None, description="Цель обучения (из опроса)")
+    comment: Optional[str] = Field(None, description="Дополнительный комментарий")
+
+
+class SphereFeedbackResponse(BaseModel):
+    status: str = Field(..., example="success")
+    message: str = Field(..., example="Спасибо! Мы учтём ваш запрос.")
+
+
 class FeedbackResponse(BaseModel):
     """
     Модель ответа сервера на отправку обратной связи.

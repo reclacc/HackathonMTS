@@ -13,7 +13,7 @@ LEVEL_LABELS = {
 FORMAT_LABELS = {
     "video": "Видео",
     "text": "Статьи",
-    "mixed": "Смешанный формат",
+    "mixed": "Статьи + Видео",
 }
 
 MOTIVATION_LABELS = {
@@ -89,6 +89,30 @@ def format_track_single_message(track: TrackResponse, step_index: int) -> str:
     if not track.steps:
         return format_empty_track()
     return format_step(track.steps[step_index])
+
+
+def format_unsupported_sphere(
+    message: str,
+    fallback_materials: list,
+    *,
+    feedback_saved: bool,
+) -> str:
+    lines = [f"<b>📭 Сфера пока недоступна</b>\n\n{_e(message)}"]
+    if feedback_saved:
+        lines.append(
+            "\n\n<i>✅ Ваш запрос на добавление сферы уже сохранён в нашей базе.</i>"
+        )
+    if fallback_materials:
+        lines.append("\n\n<b>Пока можно начать здесь:</b>")
+        for i, m in enumerate(fallback_materials, start=1):
+            title = _e(m.get("title", "Материал"))
+            url = m.get("url", "")
+            source = _e(m.get("source", ""))
+            desc = _e(m.get("description", ""))
+            lines.append(f"\n{i}. <b>{title}</b>\n🔗 <a href=\"{url}\">{source}</a>")
+            if desc:
+                lines.append(f"\n<i>{desc}</i>")
+    return "".join(lines)
 
 
 def format_empty_track() -> str:
